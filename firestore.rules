@@ -1,0 +1,34 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Yönetici: Authentication > Users bölümündeki hesabın UID değerini buraya yazın
+    function isAdmin() {
+      return request.auth != null && request.auth.uid == 'BURAYA_ADMIN_UID';
+    }
+
+    // Site içeriği: herkes okuyabilir, sadece yönetici yazabilir
+    match /site/{docId}     { allow read: if true; allow write: if isAdmin(); }
+    match /media/{docId}    { allow read: if true; allow write: if isAdmin(); }
+    match /products/{docId} { allow read: if true; allow write: if isAdmin(); }
+
+    // Sipariş ve keşif talepleri: ziyaretçi sadece oluşturabilir, okuma/silme sadece yönetici
+    match /orders/{docId} {
+      allow read, update, delete: if isAdmin();
+      allow create: if request.resource.data.keys().hasOnly([
+                         'id', 'date', 'prodId', 'prodTitle', 'prodPrice', 'name', 'phone',
+                         'qty', 'address', 'assembly', 'notes', 'status', 'createdAt'])
+                    && request.resource.data.keys().hasAll(['name', 'phone', 'prodTitle', 'status', 'createdAt'])
+                    && request.resource.data.name is string
+                    && request.resource.data.name.size() > 0 && request.resource.data.name.size() < 120
+                    && request.resource.data.phone is string
+                    && request.resource.data.phone.size() > 0 && request.resource.data.phone.size() < 40
+                    && request.resource.data.prodTitle is string && request.resource.data.prodTitle.size() < 300
+                    && request.resource.data.status == 'Yeni'
+                    && request.resource.data.createdAt == request.time
+                    && (!('address' in request.resource.data) || request.resource.data.address.size() < 1000)
+                    && (!('notes' in request.resource.data) || request.resource.data.notes.size() < 2000);
+    }
+  }
+}
