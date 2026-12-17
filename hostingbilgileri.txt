@@ -1,5 +1,5 @@
-apiKey: "AIzaSyC6QYFU2xWxEvBiItNFNEcmJAGenp-uJxY",
+apiKey: "XXXXXXXXXXXXXXXXXXXXXXXXXXX",
 authDomain: "procalsgroup.firebaseapp.com",
 projectId: "procalsgroup",
 storageBucket: "procalsgroup.firebasestorage.app",
-appId: "1:326402257977:web:0b9f3ceb35ab2c8ea309e8",
+appId: "XXXXXXXXXXXXXXXXXXXXXXXX",
